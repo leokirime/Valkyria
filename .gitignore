@@ -22,3 +22,6 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Saída compilada do processo principal do Electron
+dist-electron/
