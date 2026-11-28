@@ -1,0 +1,24 @@
+# Dependências e builds futuros
+node_modules/
+dist/
+build/
+release/
+out/
+*.log
+.env
+.env.*
+!.env.example
+
+# Armazenamento local e cópias
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+
+# Editores e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
