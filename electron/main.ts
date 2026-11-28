@@ -40,7 +40,8 @@ function createWindow() {
     width: 1280,
     height: 800,
     title: 'Valkyria',
-    backgroundColor: '#121212',
+    // Mesmo tom do fundo em src/index.css, para não haver clarão ao abrir.
+    backgroundColor: '#01060f',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

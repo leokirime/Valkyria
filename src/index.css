@@ -1,22 +1,26 @@
 :root {
   color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  /* Tom médio das bordas do cenário; repetido em electron/main.ts. */
+  background: #01060f;
 }
 
 body {
   margin: 0;
+  overflow: hidden;
 }
 
-main {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  padding: 24px;
-  box-sizing: border-box;
-  text-align: center;
+.tela-externa {
+  position: fixed;
+  inset: 0;
 }
 
-h1 {
-  font-size: 1.5rem;
-  font-weight: 500;
+/* A imagem aparece sempre inteira, centralizada e sem distorção. Quando a
+   proporção da janela difere da imagem, sobra apenas o fundo escuro. */
+.tela-externa__cenario {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
 }
