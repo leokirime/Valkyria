@@ -1,6 +1,6 @@
 # Valkyria
 
-> Status: especificação inicial e referências visuais. **Nenhum código da aplicação foi desenvolvido.**
+> Status: estrutura técnica inicial. **Nenhuma funcionalidade do produto foi implementada**; a aplicação exibe apenas uma tela técnica de verificação.
 
 Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -62,9 +62,40 @@ Tela externa
 - Preservar imagens e vídeo originais sem edição ou substituição não autorizada.
 - **Não executar o escopo inteiro de uma só vez.**
 - **Stack confirmada:** React + Vite + TypeScript + Electron. Para a futura implementação desktop, adotar isolamento do contexto (`contextIsolation`) e não habilitar Node.js no renderer (`nodeIntegration: false`); usar bridge/IPC mínima somente quando houver necessidade real.
-- A escolha do armazenamento local, ORM e bibliotecas adicionais permanece pendente de necessidade concreta. **Nenhuma dependência foi instalada nesta etapa.**
+- A escolha do armazenamento local, ORM e bibliotecas adicionais permanece pendente de necessidade concreta. Até aqui, somente as dependências da stack confirmada foram instaladas.
 - Outras funcionalidades discutidas no conceito anterior *Santuário* não são automaticamente parte do novo escopo.
 
-## Estado da preparação
+## Desenvolvimento
 
-Este repositório conterá nesta primeira etapa somente README, `.gitignore`, duas imagens e o vídeo de referência. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Requisitos: Windows, Node.js 22.12 ou superior e npm. A internet é necessária para instalar as dependências e, na primeira execução, para o Electron baixar seu binário. Depois disso, a aplicação funciona localmente.
+
+```powershell
+npm install
+```
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Inicia o Vite em `127.0.0.1` e abre a janela Electron. Alterações no React recarregam sozinhas; alterações em `electron/` exigem reiniciar o comando. |
+| `npm run typecheck` | Valida os tipos do renderer, do processo principal e da configuração do Vite. |
+| `npm run build` | Valida os tipos e gera `dist/` (renderer) e `dist-electron/` (processo principal). |
+| `npm start` | Executa o build e abre o Electron carregando os arquivos locais, sem servidor. |
+
+Ainda não há empacotamento nem instalador.
+
+### Estrutura de pastas
+
+```text
+assets/referencias/     Imagens e vídeo originais (não editar)
+electron/main.ts        Processo principal do Electron
+src/                    Renderer React
+scripts/dev.mjs         Inicia o Vite e o Electron em desenvolvimento
+index.html              Entrada do renderer
+vite.config.ts          Build do renderer e Content-Security-Policy
+tsconfig.*.json         Configurações TypeScript por ambiente
+```
+
+O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). Não há preload, porque nada exige acesso privilegiado por enquanto.
+
+## Estado do projeto
+
+Estão no repositório a documentação, as referências originais e a estrutura técnica inicial. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
