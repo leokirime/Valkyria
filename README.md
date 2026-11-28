@@ -1,6 +1,6 @@
 # Valkyria
 
-> Status: em desenvolvimento. A aplicação exibe **somente o cenário da tela externa**; botão de entrada, travessia e ambiente interno ainda não foram implementados.
+> Status: em desenvolvimento. A aplicação exibe **somente a tela externa**, com o cenário e o botão de entrada. **O botão ainda não executa a entrada:** a ação depende da travessia (#16). Travessia e ambiente interno não foram implementados.
 
 Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -106,4 +106,4 @@ Uma funcionalidade que precise de permissão (como tela cheia ou notificações)
 
 ## Estado do projeto
 
-Estão no repositório a documentação, as referências originais, a estrutura técnica e o cenário da tela externa. O cenário é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
+Estão no repositório a documentação, as referências originais, a estrutura técnica e a tela externa. O cenário é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado, mas aguarda a travessia (#16) para ter efeito. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.

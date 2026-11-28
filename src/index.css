@@ -10,6 +10,8 @@ body {
 }
 
 .tela-externa {
+  /* Altura que o cenário (1672 × 941) ocupa dentro da janela. */
+  --altura-cena: min(100vh, 100vw * 941 / 1672);
   position: fixed;
   inset: 0;
 }
@@ -23,4 +25,42 @@ body {
   object-fit: contain;
   object-position: center;
   user-select: none;
+}
+
+/* O botão acompanha o cenário, não a janela: seu centro fica no piso, abaixo
+   da escadaria, a 6,5% da altura da imagem a partir da base dela. */
+.tela-externa__entrada {
+  position: absolute;
+  left: 50%;
+  bottom: calc((100vh - var(--altura-cena)) / 2 + var(--altura-cena) * 0.065);
+  translate: -50% 50%;
+  min-height: 44px;
+  padding: 0 2em;
+  border: 1px solid #3f6fc4;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #123f8f, #020611);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 55%);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  font-size: clamp(15px, var(--altura-cena) * 0.021, 20px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tela-externa__entrada:hover {
+  border-color: #6f9df0;
+  background: linear-gradient(180deg, #1a55b8, #050c1f);
+}
+
+.tela-externa__entrada:active {
+  border-color: #3f6fc4;
+  background: linear-gradient(180deg, #020611, #0d2f6e);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 55%);
+}
+
+.tela-externa__entrada:focus-visible {
+  outline: 2px solid #a9ccff;
+  outline-offset: 3px;
 }
