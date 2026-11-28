@@ -96,6 +96,14 @@ tsconfig.*.json         Configurações TypeScript por ambiente
 
 O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false`). Não há preload, porque nada exige acesso privilegiado por enquanto.
 
+Além disso, o processo principal:
+
+- serve o build por `app://valkyria/`, restrito à pasta `dist/` (não use `file://`);
+- só aceita `VITE_DEV_SERVER_URL` em `http://127.0.0.1` e a ignora em aplicativo empacotado;
+- nega permissões, novas janelas, navegação e redirecionamentos.
+
+Uma funcionalidade que precise de permissão (como tela cheia ou notificações) deve liberar somente essa permissão, em `electron/main.ts`.
+
 ## Estado do projeto
 
 Estão no repositório a documentação, as referências originais e a estrutura técnica inicial. Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.

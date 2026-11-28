@@ -33,7 +33,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  // Caminhos relativos para o Electron carregar o build via file://.
+  // Caminhos relativos para o build funcionar sob app://valkyria/.
   base: './',
   plugins: [react(), contentSecurityPolicy()],
   server: {
