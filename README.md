@@ -18,7 +18,7 @@ Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tare
 
 - Usar esta imagem sem alterar sua composição.
 - **Um único elemento de interface**: botão de entrada com gradiente azul e preto.
-- Nome histórico do botão: “Entrar no Santuário”. Como o projeto foi renomeado **Valkyria**, o texto final do botão deve ser confirmado antes da implementação.
+- **Texto definitivo do único botão:** `Acessar o Santuário`. **Valkyria** é o nome do projeto; **Santuário** é o nome do ambiente acessado.
 - Sem menu, cards, informações adicionais ou dashboards na tela externa.
 
 ### Entrada e saída
@@ -61,7 +61,8 @@ Tela externa
 - Avançar em incrementos pequenos, por issues independentes.
 - Preservar imagens e vídeo originais sem edição ou substituição não autorizada.
 - **Não executar o escopo inteiro de uma só vez.**
-- Stack da fase de implementação ainda deve ser validada em issue própria; a fase atual é documental e de planejamento.
+- **Stack confirmada:** React + Vite + TypeScript + Electron. Para a futura implementação desktop, adotar isolamento do contexto (`contextIsolation`) e não habilitar Node.js no renderer (`nodeIntegration: false`); usar bridge/IPC mínima somente quando houver necessidade real.
+- A escolha do armazenamento local, ORM e bibliotecas adicionais permanece pendente de necessidade concreta. **Nenhuma dependência foi instalada nesta etapa.**
 - Outras funcionalidades discutidas no conceito anterior *Santuário* não são automaticamente parte do novo escopo.
 
 ## Estado da preparação
