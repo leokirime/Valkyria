@@ -64,3 +64,46 @@ body {
   outline: 2px solid #a9ccff;
   outline-offset: 3px;
 }
+
+/* O botão some assim que a entrada começa; fica desativado até o fim. */
+.tela-externa__entrada--saindo {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-out;
+}
+
+/* Travessia: o canvas ocupa a janela; a cena 3D desenha só no retângulo do cenário
+   (mesmo enquadramento da imagem estática) e o interior entra por cima por fade. */
+.travessia {
+  position: fixed;
+  inset: 0;
+}
+
+.travessia__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.travessia__interior,
+.tela-interna__cenario {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  user-select: none;
+}
+
+.travessia__interior {
+  position: absolute;
+  inset: 0;
+  /* Cobre também as faixas laterais, para a cena 3D não aparecer nelas ao chegar. */
+  background: #01060f;
+  opacity: 0;
+}
+
+.tela-interna {
+  position: fixed;
+  inset: 0;
+}
