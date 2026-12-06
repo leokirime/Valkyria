@@ -45,7 +45,7 @@ interface Camada {
   pena: number
   furo?: [number, number, number, number]
   /** Preenchimento do que a camada deixa para trás ao se afastar do fundo. */
-  remendo?: { du: number; dv: number; fixoV: number }
+  remendo?: { eixo: number; fixoV: number; pena?: number }
 }
 
 const CAMADAS: Camada[] = [
@@ -53,14 +53,14 @@ const CAMADAS: Camada[] = [
   {
     z: Z_TEMPLO, r: [640, 140, 1032, 578], pena: 22,
     furo: [PORTAL_PX.x, PORTAL_PX.y, 84, 156],
-    remendo: { du: 0, dv: 0, fixoV: 30 },
+    remendo: { eixo: 0, fixoV: 30, pena: 44 },
   },
   // Estátuas com pedestal e lança.
-  { z: 21.6, r: [335, 70, 600, 722], pena: 30, remendo: { du: -300, dv: 0, fixoV: -1 } },
-  { z: 21.6, r: [1070, 70, 1336, 722], pena: 30, remendo: { du: 300, dv: 0, fixoV: -1 } },
+  { z: 21.6, r: [335, 70, 600, 722], pena: 30, remendo: { eixo: 335, fixoV: -1 } },
+  { z: 21.6, r: [1070, 70, 1336, 722], pena: 30, remendo: { eixo: 1336, fixoV: -1 } },
   // Bases com as piras da frente.
-  { z: 14, r: [222, 588, 442, 818], pena: 22, remendo: { du: -300, dv: 0, fixoV: -1 } },
-  { z: 14, r: [1228, 588, 1452, 818], pena: 22, remendo: { du: 300, dv: 0, fixoV: -1 } },
+  { z: 14, r: [222, 588, 442, 818], pena: 22, remendo: { eixo: 222, fixoV: -1 } },
+  { z: 14, r: [1228, 588, 1452, 818], pena: 22, remendo: { eixo: 1452, fixoV: -1 } },
 ]
 
 const COMUM = /* glsl */ `
@@ -156,8 +156,8 @@ export function criarCenaPortal(
        if (furo.z > 0.0) { vec2 e = (px - furo.xy) / furo.zw; a *= smoothstep(1.0, 1.3, dot(e, e)); }
        vec3 c;
        if (remendo > 0.0) {
-         vec2 s = px + desl.xy; if (desl.z >= 0.0) s.y = desl.z;
-         c = textureLod(img, s / TAM, 3.0).rgb * 1.0; a *= remendo;
+         vec2 s = px; if (desl.z >= 0.0) s.y = desl.z; else s.x = 2.0 * desl.x - px.x; // espelha em torno da borda externa
+         c = textureLod(img, s / TAM, 1.5).rgb * 1.0; a *= remendo;
        } else c = texture(img, px / TAM).rgb;
        saida = vec4(brilho(p, c) * a, a);
      }`,
@@ -269,10 +269,10 @@ export function criarCenaPortal(
         const c = p.c
         const m = remendo ? 14 : 0
         gl.uniform4f(camada.u('rect'), c.r[0] - m, c.r[1] - m, c.r[2] + m, c.r[3] + m)
-        gl.uniform1f(camada.u('pena'), remendo ? 10 : c.pena)
+        gl.uniform1f(camada.u('pena'), remendo ? (c.remendo?.pena ?? 10) : c.pena)
         const [fa, fb, fc, fd] = remendo || !c.furo ? [0, 0, 0, 0] : c.furo
         gl.uniform4f(camada.u('furo'), fa!, fb!, fc!, fd!)
-        gl.uniform3f(camada.u('desl'), c.remendo?.du ?? 0, c.remendo?.dv ?? 0, c.remendo?.fixoV ?? -1)
+        gl.uniform3f(camada.u('desl'), c.remendo?.eixo ?? 0, 0, c.remendo?.fixoV ?? -1)
         gl.uniform1f(camada.u('remendo'), remendo ? entrada : 0)
         const v = remendo ? p.vr : p.vf
         gl.bindVertexArray(v.vao)

@@ -36,8 +36,10 @@ existe; a saída é a Issue #17. A técnica foi decidida na Issue #15 (3D real).
 
 * Só existe o que a imagem mostra: superfícies ocultas não são inventadas e, ao se aproximar, a
   imagem é ampliada (fica suave). Energia, turbilhão e fade cobrem esse trecho.
-* Entre cerca de 15% e 60% do percurso, painéis que se afastam do fundo deixam "remendos" escuros
-  (preenchimento do que a imagem não tinha). São discretos, mas visíveis em quadros parados.
+* Painéis que se afastam do fundo deixam áreas que a imagem não tinha. Elas são preenchidas por
+  "remendos": as laterais espelham o terreno vizinho (rochas e ruínas) e o céu atrás do templo vem
+  de uma faixa do próprio céu. O resultado é plausível em movimento, mas há emendas suaves nas
+  bordas dos remendos, visíveis em quadro parado entre cerca de 15% e 60% do percurso.
 * As distâncias da cena foram estimadas a partir da própria imagem; não há medidas reais.
 * A comparação pixel a pixel entre a tela estática e o primeiro quadro 3D mostra diferenças só
   em bordas de alto contraste (reamostragem), com diferença média de 1,5 a 3,2 em 255.
