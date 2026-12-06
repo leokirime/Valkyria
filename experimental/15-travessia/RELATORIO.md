@@ -1,6 +1,9 @@
 # Relatório técnico — Issue #15: travessia do portal (2.5D × 3D)
 
-Status: **estudo para revisão. Nenhuma técnica está aprovada.** A decisão final é do responsável pelo projeto.
+Status: **decisão do responsável pelo projeto: abordagem 3D real** (registrada na Issue #15 e no PR #30).
+A recomendação preliminar deste relatório (seção 6) era 2.5D e foi mantida abaixo como registro da análise;
+prevalece a escolha pelo 3D. O protótipo 3D é só um *blockout*: o trabalho definitivo exige modelagem e
+texturas do templo, e o uso de GPU é maior (ver seções 3 e 5).
 
 Legenda: **[medido]** = obtido neste experimento; **[estimado]** = julgamento técnico, sem medição.
 
@@ -95,7 +98,7 @@ Animação de 3,5 s, 3 rodadas por sentido (≈630 quadros por linha), GPU real:
   GPU maior; risco de divergência visual com o resto da interface 2D.
 * Ambos: duração e intensidade ainda precisam de validação subjetiva no uso diário.
 
-## 6. Recomendação (sujeita à sua revisão)
+## 6. Recomendação preliminar (superada pela decisão pelo 3D)
 
 Recomenda-se a **abordagem 2.5D com camada WebGL de energia** para a Valkyria: preserva a arte
 aprovada, roda a 60 fps na máquina de teste sem dependências novas, é simples de manter e a
