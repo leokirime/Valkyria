@@ -46,8 +46,11 @@ existe; a saída é a Issue #17. A técnica foi decidida na Issue #15 (3D real).
   na arte. Restam faixas suavemente borradas ao lado do templo e, às vezes, manchas pequenas perto
   dos corrimãos, visíveis em quadro parado entre cerca de 10% e 50% do percurso e quase
   imperceptíveis em movimento. Eliminá-las exigiria arte nova ou modelagem do templo.
-* A nitidez cai conforme a câmera se aproxima (a imagem é ampliada); energia, traços de
-  velocidade e turbilhão cobrem o trecho final.
+* A nitidez cai conforme a câmera se aproxima (a imagem é ampliada). Um realce (unsharp mask)
+  só atua onde há ampliação (derivada do pixel da imagem < 1), então o primeiro quadro não muda;
+  energia, traços de velocidade e turbilhão cobrem o trecho final.
+* Ao revelar o interior, uma camada escura esconde a arte externa ampliada, para as colunas do
+  templo externo não aparecerem em dupla com as do interior durante o cross-fade.
 * As distâncias da cena foram estimadas a partir da própria imagem; não há medidas reais.
 * A comparação pixel a pixel entre a tela estática e o primeiro quadro 3D mostra diferenças só
   em bordas de alto contraste (reamostragem), com diferença média de 1,5 a 3,2 em 255.

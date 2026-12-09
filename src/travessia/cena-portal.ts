@@ -76,6 +76,16 @@ vec2 pxRef(vec3 p) {
   float d = max(-p.z, 0.01);
   return vec2(${CX}.0 + F * p.x / d, ${HORIZONTE}.0 - F * (p.y - H0) / d);
 }
+/** Cor da imagem com realce de nitidez que só atua quando ela está sendo ampliada (perto da
+    câmera), para compensar o amolecimento; no primeiro quadro (sem ampliação) não muda nada. */
+vec3 nitido(vec2 px) {
+  vec2 uv = px / TAM;
+  vec3 c = texture(img, uv).rgb;
+  float ampl = 1.0 - smoothstep(0.45, 0.95, length(fwidth(px)));
+  if (ampl <= 0.0) return c;
+  vec3 b = textureLod(img, uv, 1.5).rgb;
+  return max(c + 0.6 * ampl * (c - b), 0.0);
+}
 /** A energia do portal ilumina o que está perto dele. */
 vec3 brilho(vec3 p, vec3 c) {
   // Medido pelo ângulo de visão (não pela profundidade): painéis que ocupam o mesmo
@@ -143,7 +153,7 @@ export function criarCenaPortal(
     gl,
     VERTICE_MUNDO,
     `${COMUM} in vec3 p; out vec4 saida;
-     void main() { saida = vec4(brilho(p, texture(img, pxRef(p) / TAM).rgb), 1.0); }`,
+     void main() { saida = vec4(brilho(p, nitido(pxRef(p))), 1.0); }`,
   )
   const camada = criarPrograma(
     gl,
@@ -174,7 +184,7 @@ export function criarCenaPortal(
        vec3 c;
        if (remendo > 0.0) {
          c = preencher(px); a *= remendo;
-       } else c = texture(img, px / TAM).rgb;
+       } else c = nitido(px);
        saida = vec4(brilho(p, c) * a, a);
      }`,
   )
@@ -193,7 +203,7 @@ export function criarCenaPortal(
   const frente = criarPrograma(
     gl,
     TRIANGULO_DE_TELA,
-    `${ENERGIA_GLSL}${EFEITOS_GLSL} out vec4 saida; void main() { saida = efeitos(vec4(0)); }`,
+    `${ENERGIA_GLSL}${EFEITOS_GLSL} uniform float cobrir; out vec4 saida; void main() { saida = efeitos(vec4(vec3(1.0, 6.0, 15.0) / 255.0, 1.0) * cobrir); }`,
   )
 
   // Geometria: fundo, piso, rampa da escadaria e um painel por camada (mais o remendo).
@@ -320,6 +330,9 @@ export function criarCenaPortal(
       gl.uniform1f(frente.u('velocidade'), m.velocidade)
       gl.uniform1f(frente.u('clarao'), m.clarao)
       gl.uniform1f(frente.u('turbilhao'), m.turbilhao)
+      // Ao revelar o interior, esconde a arte externa ampliada (senão suas colunas aparecem em
+      // dupla com as do interior durante o cross-fade).
+      gl.uniform1f(frente.u('cobrir'), Math.min(1, m.interior * 4))
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     destruir() {
