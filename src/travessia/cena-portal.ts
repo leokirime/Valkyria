@@ -45,7 +45,7 @@ interface Camada {
   pena: number
   furo?: [number, number, number, number]
   /** Preenchimento do que a camada deixa para trás ao se afastar do fundo. */
-  remendo?: { eixo: number; fixoV: number; pena?: number }
+  remendo?: { ext: number; int: number; fixoV: number; pena?: number }
 }
 
 const CAMADAS: Camada[] = [
@@ -53,14 +53,15 @@ const CAMADAS: Camada[] = [
   {
     z: Z_TEMPLO, r: [640, 140, 1032, 578], pena: 22,
     furo: [PORTAL_PX.x, PORTAL_PX.y, 84, 156],
-    remendo: { eixo: 0, fixoV: 30, pena: 44 },
+    remendo: { ext: 0, int: 0, fixoV: 30, pena: 44 },
   },
-  // Estátuas com pedestal e lança.
-  { z: 21.6, r: [335, 70, 600, 722], pena: 30, remendo: { eixo: 335, fixoV: -1 } },
-  { z: 21.6, r: [1070, 70, 1336, 722], pena: 30, remendo: { eixo: 1336, fixoV: -1 } },
+  // Estátuas com pedestal e lança. `ext` é a borda voltada para a margem da imagem e `int`
+  // a voltada para o templo; o remendo espelha o terreno vizinho (ver `preencher`).
+  { z: 21.6, r: [335, 70, 600, 722], pena: 30, remendo: { ext: 335, int: 600, fixoV: -1, pena: 20 } },
+  { z: 21.6, r: [1070, 70, 1336, 722], pena: 30, remendo: { ext: 1336, int: 1070, fixoV: -1, pena: 20 } },
   // Bases com as piras da frente.
-  { z: 14, r: [222, 588, 442, 818], pena: 22, remendo: { eixo: 222, fixoV: -1 } },
-  { z: 14, r: [1228, 588, 1452, 818], pena: 22, remendo: { eixo: 1452, fixoV: -1 } },
+  { z: 14, r: [222, 588, 442, 818], pena: 22, remendo: { ext: 222, int: 442, fixoV: -1, pena: 14 } },
+  { z: 14, r: [1228, 588, 1452, 818], pena: 22, remendo: { ext: 1452, int: 1228, fixoV: -1, pena: 14 } },
 ]
 
 const COMUM = /* glsl */ `
@@ -149,6 +150,22 @@ export function criarCenaPortal(
     VERTICE_MUNDO,
     `${COMUM} in vec3 p; out vec4 saida;
      uniform vec4 rect, furo; uniform vec3 desl; uniform float pena, remendo;
+     /* Preenchimento só com o que a imagem já tem: no templo, céu borrado acima e terreno vizinho
+        abaixo (espelho comprimido junto às bordas); nas estátuas e bases, espelho pela borda
+        externa, que passa a amostrar o terreno junto ao templo perto da borda interna. */
+     vec3 preencher(vec2 px) {
+       if (desl.z >= 0.0) {
+         float uL = rect.x - 0.25 * (px.x - rect.x), uR = rect.z + 0.25 * (rect.z - px.x);
+         vec3 ceu = textureLod(img, vec2(px.x, desl.z) / TAM, 5.0).rgb;
+         vec3 lado = textureLod(img, vec2(px.x < ${CX}.0 ? uL : uR, px.y) / TAM, 2.0).rgb;
+         return mix(ceu, lado, smoothstep(250.0, 380.0, px.y));
+       }
+       float t = (px.x - desl.x) / (desl.y - desl.x);
+       float fora = 2.0 * desl.x - px.x, dentro = desl.y + 0.12 * (desl.y - px.x);
+       // Mistura as cores (não as coordenadas): interpolar a coordenada varreria a própria estátua.
+       return mix(textureLod(img, vec2(fora, px.y) / TAM, 2.0).rgb,
+                  textureLod(img, vec2(dentro, px.y) / TAM, 3.0).rgb, smoothstep(0.66, 1.0, t));
+     }
      void main() {
        vec2 px = pxRef(p);
        float d = min(min(px.x - rect.x, rect.z - px.x), min(px.y - rect.y, rect.w - px.y));
@@ -156,8 +173,7 @@ export function criarCenaPortal(
        if (furo.z > 0.0) { vec2 e = (px - furo.xy) / furo.zw; a *= smoothstep(1.0, 1.3, dot(e, e)); }
        vec3 c;
        if (remendo > 0.0) {
-         vec2 s = px; if (desl.z >= 0.0) s.y = desl.z; else s.x = 2.0 * desl.x - px.x; // espelha em torno da borda externa
-         c = textureLod(img, s / TAM, 1.5).rgb * 1.0; a *= remendo;
+         c = preencher(px); a *= remendo;
        } else c = texture(img, px / TAM).rgb;
        saida = vec4(brilho(p, c) * a, a);
      }`,
@@ -272,7 +288,7 @@ export function criarCenaPortal(
         gl.uniform1f(camada.u('pena'), remendo ? (c.remendo?.pena ?? 10) : c.pena)
         const [fa, fb, fc, fd] = remendo || !c.furo ? [0, 0, 0, 0] : c.furo
         gl.uniform4f(camada.u('furo'), fa!, fb!, fc!, fd!)
-        gl.uniform3f(camada.u('desl'), c.remendo?.eixo ?? 0, 0, c.remendo?.fixoV ?? -1)
+        gl.uniform3f(camada.u('desl'), c.remendo?.ext ?? 0, c.remendo?.int ?? 0, c.remendo?.fixoV ?? -1)
         gl.uniform1f(camada.u('remendo'), remendo ? entrada : 0)
         const v = remendo ? p.vr : p.vf
         gl.bindVertexArray(v.vao)
