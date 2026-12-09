@@ -1,6 +1,6 @@
 # Valkyria
 
-> Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. A saída (#17) e o ambiente interno funcional não foram implementados; a duração da entrada é provisória.
+> Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. A saída (#17) e o ambiente interno funcional não foram implementados.
 
 Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 

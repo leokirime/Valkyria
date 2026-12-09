@@ -23,7 +23,7 @@ existe; a saída é a Issue #17. A técnica foi decidida na Issue #15 (3D real).
   experimento **não** é usado: não representa o templo aprovado.
 * `Travessia.tsx`: orquestra a animação, o fade do interior e a limpeza (cancela e libera o
   contexto WebGL).
-* Duração: `DURACAO_ENTRADA_MS` (4500 ms) é **provisória**; depende de validação visual.
+* Duração: `DURACAO_ENTRADA_MS` (4500 ms) foi comparada com 3,5 s e 6 s e **aprovada pelo revisor**.
 
 ## Comportamentos de segurança e conforto
 
