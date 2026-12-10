@@ -4,16 +4,19 @@ import portalExterno from '../../assets/referencias/portal-externo.png'
 import { criarCenaPortal, type CenaPortal } from './cena-portal'
 import { limitar, momento } from './linha-do-tempo'
 
-/**
- * Duração PROVISÓRIA da entrada. A duração definitiva depende de validação visual
- * (conforto no uso diário × fidelidade cinematográfica) e ainda não foi decidida.
- */
+/** Duração da entrada, aprovada na #16. */
 export const DURACAO_ENTRADA_MS = 4500
+/** Duração PROVISÓRIA da saída: usa a da entrada como referência, ainda sem aprovação visual. */
+export const DURACAO_SAIDA_MS = 4500
 /** Esmaecimento usado com prefers-reduced-motion ou se o 3D não puder ser iniciado. */
 const DURACAO_ESMAECER_MS = 400
 
+export type Sentido = 'entrada' | 'saida'
+
 interface Props {
-  /** Chamada uma única vez, quando o interior já está totalmente visível. */
+  /** Entrada: exterior → interior. Saída: interior → exterior (a mesma linha do tempo, de 1 a 0). */
+  sentido: Sentido
+  /** Chamada uma única vez, quando o destino já está totalmente visível. */
   aoConcluir: () => void
 }
 
@@ -40,11 +43,12 @@ function animar(duracao: number, quadro: (x: number, agora: number) => void, fim
 }
 
 /**
- * Entrada no Santuário: câmera 3D avança pela escadaria, atravessa o portal e o
- * interior é revelado por fade. Só desenha; o estado (exterior/entrando/interior)
- * pertence ao App.
+ * Travessia do portal. Entrada: a câmera 3D avança pela escadaria, atravessa o portal e o
+ * interior é revelado por fade. Saída: a mesma linha do tempo percorrida ao contrário, do
+ * interior até a cena externa. Só desenha; o estado pertence ao App.
  */
-export function Travessia({ aoConcluir }: Props) {
+export function Travessia({ sentido, aoConcluir }: Props) {
+  const saida = sentido === 'saida'
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const interiorRef = useRef<HTMLImageElement>(null)
 
@@ -61,7 +65,7 @@ export function Travessia({ aoConcluir }: Props) {
     const concluir = () => {
       if (!ativo || concluida) return
       concluida = true
-      interior.style.opacity = '1'
+      interior.style.opacity = saida ? '0' : '1'
       interior.style.transform = 'none'
       aoConcluir()
     }
@@ -72,7 +76,7 @@ export function Travessia({ aoConcluir }: Props) {
       cena = undefined
       canvas.style.visibility = 'hidden'
       interior.style.transform = 'none'
-      cancelar = animar(DURACAO_ESMAECER_MS, (x) => (interior.style.opacity = String(x)), concluir)
+      cancelar = animar(DURACAO_ESMAECER_MS, (x) => (interior.style.opacity = String(saida ? 1 - x : x)), concluir)
     }
 
     const rodar = async () => {
@@ -81,17 +85,19 @@ export function Travessia({ aoConcluir }: Props) {
         const [externa] = await Promise.all([carregar(portalExterno), interior.decode()])
         if (!ativo) return
         cena = criarCenaPortal(canvas, externa, () => {
-          console.error('Contexto WebGL perdido durante a entrada; concluindo com esmaecimento.')
+          console.error('Contexto WebGL perdido durante a travessia; concluindo com esmaecimento.')
           cancelar()
           esmaecer()
         })
-        // Primeiro quadro: câmera de referência, idêntica à imagem estática.
-        cena.desenhar(momento(0), 0)
+        // Primeiro quadro: na entrada, a câmera de referência (idêntica à imagem estática); na
+        // saída, o interior ainda cobre tudo.
+        cena.desenhar(momento(saida ? 1 : 0), 0)
         cancelar = animar(
-          DURACAO_ENTRADA_MS,
+          saida ? DURACAO_SAIDA_MS : DURACAO_ENTRADA_MS,
           (x, agora) => {
-            const m = momento(x)
-            cena?.desenhar(m, agora / 1000)
+            const m = momento(saida ? 1 - x : x)
+            // Na saída o tempo corre ao contrário: turbilhão e traços fluem no sentido inverso.
+            cena?.desenhar(m, (saida ? -agora : agora) / 1000)
             interior.style.opacity = String(m.interior)
             // O interior chega levemente ampliado e se assenta.
             interior.style.transform = `scale(${1 + 0.14 * (1 - m.interior)})`
@@ -99,7 +105,7 @@ export function Travessia({ aoConcluir }: Props) {
           concluir,
         )
       } catch (erro) {
-        console.error('Entrada 3D indisponível; concluindo com esmaecimento.', erro)
+        console.error('Travessia 3D indisponível; concluindo com esmaecimento.', erro)
         esmaecer()
       }
     }
@@ -117,7 +123,10 @@ export function Travessia({ aoConcluir }: Props) {
   return (
     <div className="travessia" aria-hidden="true">
       <canvas ref={canvasRef} className="travessia__canvas" />
-      <img ref={interiorRef} className="travessia__interior" src={ambienteInterno} alt="" draggable={false} />
+      <img
+        ref={interiorRef}
+        className={saida ? 'travessia__interior travessia__interior--visivel' : 'travessia__interior'}
+        src={ambienteInterno} alt="" draggable={false} />
     </div>
   )
 }
