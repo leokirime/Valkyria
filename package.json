@@ -15,7 +15,12 @@
     "build": "npm run typecheck && npm run build:renderer && npm run build:electron",
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.electron.json",
-    "start": "npm run build && electron ."
+    "start": "npm run build && electron .",
+    "test:cold-start": "node tests/e2e/cold-start.mjs",
+    "test:cycles": "node tests/e2e/ciclos.mjs",
+    "test:regression": "node tests/e2e/regression.mjs",
+    "test:logic": "node --test \"tests/unit/*.test.mjs\"",
+    "test:cleanup": "node tests/e2e/limpeza.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
