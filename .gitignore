@@ -25,3 +25,6 @@ Thumbs.db
 
 # Saída compilada do processo principal do Electron
 dist-electron/
+
+# Resultados dos testes E2E (logs e capturas de falhas)
+.test-results/

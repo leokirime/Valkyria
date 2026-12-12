@@ -1,8 +1,8 @@
-# Valkyria
+# Santuário
 
 > Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste. O ambiente interno funcional não foi implementado.
 
-Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
+Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
 ## Referências visuais originais
 
@@ -18,14 +18,14 @@ Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tare
 
 - Usar esta imagem sem alterar sua composição.
 - **Um único elemento de interface**: botão de entrada com gradiente azul e preto.
-- **Texto definitivo do único botão:** `Acessar o Santuário`. **Valkyria** é o nome do projeto; **Santuário** é o nome do ambiente acessado.
+- **Texto definitivo do único botão:** `Acessar o Santuário`. **Santuário** é o nome do aplicativo e do ambiente acessado.
 - Sem menu, cards, informações adicionais ou dashboards na tela externa.
 
 ### Entrada e saída
 
 - Entrada: movimento de aproximação/travessia do portal com efeito de profundidade 3D e fade, conforme o vídeo de referência.
 - Saída: a mesma linha do tempo percorrida em sentido inverso, retornando ao exterior (motor implementado na #17; o controle de saída na interface ainda não existe).
-- A escolha entre 3D real e simulação 2.5D ainda não está fechada; não superdimensionar a solução sem validação.
+- A abordagem de travessia escolhida é **3D real**, conforme a Issue #15 (estudo em `experimental/15-travessia`, mantido como histórico).
 - Referência adicional: https://pin.it/6rEGvZPZq.
 
 ### Ambiente interno
@@ -98,11 +98,35 @@ O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false
 
 Além disso, o processo principal:
 
-- serve o build por `app://valkyria/`, restrito à pasta `dist/` (não use `file://`);
+- serve o build por `app://santuario/`, restrito à pasta `dist/` (não use `file://`);
 - só aceita `VITE_DEV_SERVER_URL` em `http://127.0.0.1` e a ignora em aplicativo empacotado;
 - nega permissões, novas janelas, navegação e redirecionamentos.
 
 Uma funcionalidade que precise de permissão (como tela cheia ou notificações) deve liberar somente essa permissão, em `electron/main.ts`.
+
+## Testes
+
+Dois níveis, separados de propósito:
+
+| Comando | O que faz | Onde roda |
+| --- | --- | --- |
+| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
+| `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
+| `npm run test:cleanup` | Teste negativo: falhas durante a inicialização não deixam processo Electron nem perfil temporário | Windows com sessão gráfica |
+| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, entrada → saída → nova entrada, segurança do Electron e hashes das referências e limpeza de processos | Windows com sessão gráfica |
+
+Os testes de Electron compilam o projeto, abrem o build real em `app://santuario/` com um perfil temporário (os dados do usuário não são tocados), controlam o app pelo DevTools Protocol, **sem dependências extras**. Nenhum teste desativa CSP, sandbox, isolamento de contexto ou as restrições de navegação. Cada espera é por estado real da página, não por tempo fixo; uma falha nunca é repetida em silêncio e termina com código diferente de zero. Logs do renderer e do processo principal, o estado da página e uma captura de tela das falhas ficam em `.test-results/falhas/` (ignorado pelo Git); o resumo de cada execução, com os instantes de cada etapa, em `.test-results/*.json`.
+
+`npm run test:regression` compila duas vezes: o build normal e, só para o teste de retorno, um build local com `VITE_TESTE_SAIDA=1`, que habilita o gatilho de teste da saída (ver `src/travessia/LEIAME.md`). Ao terminar, o build normal é restaurado, inclusive se algo lançar exceção (`try/finally`), e a suíte confere que o gatilho não ficou no build.
+
+### Janela ocluída (causa da falha intermitente a frio)
+
+No Windows o Chromium calcula a oclusão das janelas. Se o Electron abre atrás de outra janela, o documento passa a `hidden`, o `requestAnimationFrame` pausa e a travessia só termina quando a janela reaparece: uma entrada de ~4,8 s vira 10 s ou mais, e um teste com limite menor acusa "não chegou ao interior". Isso é comportamento esperado do navegador, não defeito da animação. Os testes passam `--disable-features=CalculateNativeWinOcclusion`, `--disable-backgrounding-occluded-windows` e `--disable-renderer-backgrounding` (flags de ambiente, não de segurança) e **falham com motivo explícito** se mesmo assim a janela ficar oculta. As flags reduzem a ocorrência, mas não a eliminam: em 1 de 60 ciclos de entrada a janela ficou oculta e sem foco aos ~3,9 s mesmo com elas (causa não determinada; compatível com minimização ou outra janela trazida à frente durante o teste). Essa execução é registrada como falha, e uma repetição posterior não a apaga. `E2E_SEM_FLAGS_AMBIENTE=1` remove essas flags, para reproduzir o problema.
+
+### CI
+
+O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `typecheck`, `build` e `test:logic`. Os testes de Electron não rodam no CI: dependem de uma sessão gráfica do Windows e de WebGL, que não foram verificados em runner remoto. Rode-os localmente antes de abrir PR que mexa em `electron/`, `src/App.tsx` ou `src/travessia/`.
 
 ## Estado do projeto
 

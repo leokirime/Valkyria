@@ -8,7 +8,7 @@ const devServerUrl = app.isPackaged ? undefined : parseDevServerUrl(process.env.
 // O build é servido por um protocolo próprio, restrito à pasta dist/. Com file://,
 // a página conseguiria ler e executar arquivos de qualquer lugar do disco.
 const rendererDir = path.join(import.meta.dirname, '../dist')
-const rendererHost = 'valkyria'
+const rendererHost = 'santuario'
 const rendererIndex = `app://${rendererHost}/index.html`
 
 protocol.registerSchemesAsPrivileged([
@@ -39,7 +39,7 @@ function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
     height: 800,
-    title: 'Valkyria',
+    title: 'Santuário',
     // Mesmo tom do fundo em src/index.css, para não haver clarão ao abrir.
     backgroundColor: '#01060f',
     autoHideMenuBar: true,

@@ -27,7 +27,7 @@ da entrada como referência e é **provisória**, pendente de aprovação visual
 ## Como acionar a saída (somente teste)
 
 O controle de saída definitivo do ambiente interno ainda **não foi definido**; por isso não há
-botão, menu, ícone nem atalho. A saída só é pedida pelo evento `valkyria:solicitar-saida` na
+botão, menu, ícone nem atalho. A saída só é pedida pelo evento `santuario:solicitar-saida` na
 janela, e apenas quando o gatilho de teste está habilitado:
 
 * `npm run dev`: sempre habilitado.
@@ -40,7 +40,7 @@ Não expõe API privilegiada (nada em `preload`/IPC). Exemplo, no console do Dev
 ao interior:
 
 ```js
-window.dispatchEvent(new Event('valkyria:solicitar-saida'))
+window.dispatchEvent(new Event('santuario:solicitar-saida'))
 ```
 
 Quando o controle real for escolhido, basta chamar a mesma transição `sair` de `App.tsx`; remover
@@ -66,7 +66,7 @@ o gatilho de teste então.
 * `prefers-reduced-motion`: esmaecimento simples de 400 ms, sem WebGL.
 * Se o WebGL falhar ou o contexto for perdido, a entrada termina com o mesmo esmaecimento.
 * O pulso de luz é azul e contido; não há flash branco.
-* CSP, sandbox, isolamento de contexto e protocolo `app://valkyria/` permanecem como estavam.
+* CSP, sandbox, isolamento de contexto e protocolo `app://santuario/` permanecem como estavam.
 
 ## Limitações de fidelidade
 
