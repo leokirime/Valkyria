@@ -2,12 +2,19 @@
 // Uso: npm run test:regression   (--sem-build reaproveita o build já feito; ver nota abaixo)
 // Cada teste abre um Electron novo com perfil temporário. Nada é repetido em silêncio: falhou, falhou.
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { compilar, executar, gravarRelatorio, RAIZ } from './lib.mjs'
+import { testarLimpeza } from './limpeza.mjs'
 
 const INTERIOR = `document.querySelector('.tela-interna__cenario')`
 const semBuild = process.argv.includes('--sem-build')
+
+/** O gatilho de teste da saída só existe em build feito com VITE_TESTE_SAIDA=1. */
+function gatilhoNoBuild() {
+  const dir = path.join(RAIZ, 'dist/assets')
+  return readdirSync(dir).some((a) => a.endsWith('.js') && readFileSync(path.join(dir, a), 'utf8').includes('teste-saida'))
+}
 
 async function pronto(app) {
   await app.esperar(`document.readyState === 'complete' && document.querySelector('button')`, { motivo: 'o botão não ficou disponível' })
@@ -115,20 +122,47 @@ async function rodar(nome, fn) {
 if (!semBuild) { console.log('Compilando o build normal...'); compilar() }
 for (const [nome, fn] of testesNormais) await rodar(nome, fn)
 
+// Limpeza de processos e perfis quando a inicialização falha (teste negativo).
+for (const r of await testarLimpeza()) {
+  resultados.push(r)
+  console.log(`${r.ok ? 'OK   ' : 'FALHA'} ${r.nome}${r.ok ? '' : `\n      motivo: ${r.motivo}`}`)
+}
+
 // T7 exige o gatilho de teste da saída: build local com VITE_TESTE_SAIDA=1 (a saída não tem controle na interface).
-if (!semBuild) { console.log('Compilando build com o gatilho de teste da saída (apenas local)...'); compilar({ testeSaida: true }) }
-await rodar('T7 retorno: entrada → saída → nova entrada', async (app) => {
-  await pronto(app)
-  await app.avaliar(`location.hash = '#teste-saida'`)
-  await app.clicarNoBotao()
-  await chegarAoInterior(app)
-  await app.avaliar(`window.dispatchEvent(new Event('santuario:solicitar-saida'))`)
-  await app.esperar(`document.querySelector('canvas')`, { limite: 3000, motivo: 'a saída não iniciou a travessia' })
-  await app.esperar(`document.querySelectorAll('canvas').length === 0 && !document.querySelector('.tela-interna__cenario') && document.querySelector('button') && !document.querySelector('button').disabled`, { limite: 15000, motivo: 'a saída não voltou a um exterior utilizável' })
-  await app.clicarNoBotao()
-  await chegarAoInterior(app)
-})
-if (!semBuild) { console.log('Restaurando o build normal...'); compilar() }
+// O build com o gatilho NUNCA pode sobrar: o finally restaura o build normal mesmo se o teste ou a compilação lançarem.
+let erroDoBuild
+try {
+  if (!semBuild) { console.log('Compilando build com o gatilho de teste da saída (apenas local)...'); compilar({ testeSaida: true }) }
+  // Gancho de diagnóstico: simula uma exceção com o build de teste ativo, para provar que o finally o restaura.
+  if (process.env.E2E_INJETAR_EXCECAO_T7) throw new Error('exceção injetada com o build de teste ativo')
+  await rodar('T7 retorno: entrada → saída → nova entrada', async (app) => {
+    await pronto(app)
+    await app.avaliar(`location.hash = '#teste-saida'`)
+    await app.clicarNoBotao()
+    await chegarAoInterior(app)
+    await app.avaliar(`window.dispatchEvent(new Event('santuario:solicitar-saida'))`)
+    await app.esperar(`document.querySelector('canvas')`, { limite: 3000, motivo: 'a saída não iniciou a travessia' })
+    await app.esperar(`document.querySelectorAll('canvas').length === 0 && !document.querySelector('.tela-interna__cenario') && document.querySelector('button') && !document.querySelector('button').disabled`, { limite: 15000, motivo: 'a saída não voltou a um exterior utilizável' })
+    await app.clicarNoBotao()
+    await chegarAoInterior(app)
+  })
+} catch (e) {
+  erroDoBuild = e
+  resultados.push({ nome: 'T7 retorno: entrada → saída → nova entrada', ok: false, motivo: String(e.message ?? e) })
+  console.log(`FALHA T7 (exceção)\n      motivo: ${e.message ?? e}`)
+} finally {
+  if (!semBuild) {
+    console.log('Restaurando o build normal...')
+    try {
+      compilar()
+      if (gatilhoNoBuild()) throw new Error('o build restaurado ainda contém o gatilho de teste da saída')
+    } catch (e) {
+      resultados.push({ nome: 'restauração do build normal', ok: false, motivo: String(e.message ?? e) })
+      console.log(`FALHA restauração do build normal\n      motivo: ${e.message ?? e}`)
+    }
+  }
+}
+if (erroDoBuild) console.log('(a suíte continuou para restaurar o build e gravar o relatório)')
 
 const falhas = resultados.filter((r) => !r.ok)
 const arquivo = gravarRelatorio('regression', resultados)
