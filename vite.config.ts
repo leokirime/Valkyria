@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite'
 function contentSecurityPolicy(): Plugin {
   let inline = ''
   return {
-    name: 'valkyria:content-security-policy',
+    name: 'santuario:content-security-policy',
     configResolved(config) {
       if (config.command === 'serve') inline = " 'unsafe-inline'"
     },
@@ -33,7 +33,7 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  // Caminhos relativos para o build funcionar sob app://valkyria/.
+  // Caminhos relativos para o build funcionar sob app://santuario/.
   base: './',
   plugins: [react(), contentSecurityPolicy()],
   server: {

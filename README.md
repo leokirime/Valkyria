@@ -1,8 +1,8 @@
-# Valkyria
+# Santuário
 
 > Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste. O ambiente interno funcional não foi implementado.
 
-Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
+Santuário é um aplicativo **desktop local de produtividade para Windows**, desenvolvido com React, Vite, TypeScript e Electron, dedicado a organizar tarefas e apoiar sessões de execução. (Valkyria é o nome da assistente pessoal do autor, não do aplicativo.) A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
 ## Referências visuais originais
 
@@ -18,14 +18,14 @@ Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tare
 
 - Usar esta imagem sem alterar sua composição.
 - **Um único elemento de interface**: botão de entrada com gradiente azul e preto.
-- **Texto definitivo do único botão:** `Acessar o Santuário`. **Valkyria** é o nome do projeto; **Santuário** é o nome do ambiente acessado.
+- **Texto definitivo do único botão:** `Acessar o Santuário`. **Santuário** é o nome do aplicativo e do ambiente acessado.
 - Sem menu, cards, informações adicionais ou dashboards na tela externa.
 
 ### Entrada e saída
 
 - Entrada: movimento de aproximação/travessia do portal com efeito de profundidade 3D e fade, conforme o vídeo de referência.
 - Saída: a mesma linha do tempo percorrida em sentido inverso, retornando ao exterior (motor implementado na #17; o controle de saída na interface ainda não existe).
-- A escolha entre 3D real e simulação 2.5D ainda não está fechada; não superdimensionar a solução sem validação.
+- A abordagem de travessia escolhida é **3D real**, conforme a Issue #15 (estudo em `experimental/15-travessia`, mantido como histórico).
 - Referência adicional: https://pin.it/6rEGvZPZq.
 
 ### Ambiente interno
@@ -98,7 +98,7 @@ O renderer roda isolado (`contextIsolation`, `sandbox` e `nodeIntegration: false
 
 Além disso, o processo principal:
 
-- serve o build por `app://valkyria/`, restrito à pasta `dist/` (não use `file://`);
+- serve o build por `app://santuario/`, restrito à pasta `dist/` (não use `file://`);
 - só aceita `VITE_DEV_SERVER_URL` em `http://127.0.0.1` e a ignora em aplicativo empacotado;
 - nega permissões, novas janelas, navegação e redirecionamentos.
 

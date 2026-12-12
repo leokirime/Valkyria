@@ -12,12 +12,12 @@ type Estado = 'exterior' | 'entrando' | 'interior' | 'saindo'
 /**
  * Gatilho de TESTE da saída. O controle definitivo do ambiente interno ainda não foi definido
  * (decisão de produto pendente), então não há botão, menu nem atalho: a saída só é pedida
- * pelo evento `valkyria:solicitar-saida` na janela, e apenas (a) em `npm run dev` ou (b) em um
+ * pelo evento `santuario:solicitar-saida` na janela, e apenas (a) em `npm run dev` ou (b) em um
  * build LOCAL de teste (`VITE_TESTE_SAIDA=1`) com a página em `#teste-saida`. Um build normal
  * (sem a variável) não contém o gatilho: a condição é resolvida em tempo de compilação.
  * Veja src/travessia/LEIAME.md.
  */
-export const EVENTO_SAIDA_TESTE = 'valkyria:solicitar-saida'
+export const EVENTO_SAIDA_TESTE = 'santuario:solicitar-saida'
 const gatilhoDeTesteAtivo = () =>
   import.meta.env.DEV || (import.meta.env.VITE_TESTE_SAIDA === '1' && location.hash === '#teste-saida')
 
