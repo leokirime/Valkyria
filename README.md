@@ -104,6 +104,29 @@ Além disso, o processo principal:
 
 Uma funcionalidade que precise de permissão (como tela cheia ou notificações) deve liberar somente essa permissão, em `electron/main.ts`.
 
+## Testes
+
+Dois níveis, separados de propósito:
+
+| Comando | O que faz | Onde roda |
+| --- | --- | --- |
+| `npm run test:logic` | Lógica pura da travessia (`src/travessia/linha-do-tempo.ts`), sem Electron | qualquer ambiente, inclusive CI |
+| `npm run test:cold-start` | 10 partidas a frio independentes (Electron novo, perfil vazio, clique real, chegada ao interior, encerramento sem processos residuais). `COLD_RUNS=n` muda a quantidade | Windows com sessão gráfica |
+| `npm run test:cycles` | 20 ciclos independentes de interação + entrada, em rodízio de mouse, Enter e Espaço | Windows com sessão gráfica |
+| `npm run test:regression` | Suíte funcional: clique, cliques repetidos, teclado, movimento reduzido, WebGL indisponível, entrada → saída → nova entrada, segurança do Electron e hashes das referências | Windows com sessão gráfica |
+
+Os testes de Electron compilam o projeto, abrem o build real em `app://santuario/` com um perfil temporário (os dados do usuário não são tocados), controlam o app pelo DevTools Protocol, **sem dependências extras**. Nenhum teste desativa CSP, sandbox, isolamento de contexto ou as restrições de navegação. Cada espera é por estado real da página, não por tempo fixo; uma falha nunca é repetida em silêncio e termina com código diferente de zero. Logs do renderer e do processo principal, o estado da página e uma captura de tela das falhas ficam em `.test-results/falhas/` (ignorado pelo Git); o resumo de cada execução, com os instantes de cada etapa, em `.test-results/*.json`.
+
+`npm run test:regression` compila duas vezes: o build normal e, só para o teste de retorno, um build local com `VITE_TESTE_SAIDA=1`, que habilita o gatilho de teste da saída (ver `src/travessia/LEIAME.md`). Ao terminar, o build normal é restaurado.
+
+### Janela ocluída (causa da falha intermitente a frio)
+
+No Windows o Chromium calcula a oclusão das janelas. Se o Electron abre atrás de outra janela, o documento passa a `hidden`, o `requestAnimationFrame` pausa e a travessia só termina quando a janela reaparece: uma entrada de ~4,8 s vira 10 s ou mais, e um teste com limite menor acusa "não chegou ao interior". Isso é comportamento esperado do navegador, não defeito da animação. Os testes passam `--disable-features=CalculateNativeWinOcclusion`, `--disable-backgrounding-occluded-windows` e `--disable-renderer-backgrounding` (flags de ambiente, não de segurança) e **falham com motivo explícito** se mesmo assim a janela ficar oculta. `E2E_SEM_FLAGS_AMBIENTE=1` remove essas flags, para reproduzir o problema.
+
+### CI
+
+O workflow `.github/workflows/verificacao.yml` roda, em runner remoto, apenas `typecheck`, `build` e `test:logic`. Os testes de Electron não rodam no CI: dependem de uma sessão gráfica do Windows e de WebGL, que não foram verificados em runner remoto. Rode-os localmente antes de abrir PR que mexa em `electron/`, `src/App.tsx` ou `src/travessia/`.
+
 ## Estado do projeto
 
 Estão no repositório a documentação, as referências originais, a estrutura técnica e a tela externa. O cenário é exibido inteiro e centralizado, sem distorção; em janelas com proporção diferente da imagem, o espaço restante é um fundo escuro. O botão `Acessar o Santuário` acompanha o cenário, no piso abaixo da escadaria, e responde a mouse e teclado e inicia a travessia de entrada (câmera 3D, energia e fade até a imagem interna; ver `src/travessia/LEIAME.md`). Epics e issues GitHub organizam o trabalho futuro; não representam implementações prontas.
