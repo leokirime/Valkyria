@@ -3,21 +3,47 @@ import ambienteInterno from '../assets/referencias/ambiente-interno.png'
 import portalExterno from '../assets/referencias/portal-externo.png'
 import { Travessia } from './travessia/Travessia'
 
-/** Exterior: tela inicial. Entrando: travessia em andamento. Interior: chegada. */
-type Estado = 'exterior' | 'entrando' | 'interior'
+/**
+ * Exterior: tela inicial. Entrando/saindo: travessia em andamento. Interior: chegada.
+ * Transições permitidas: exterior → entrando → interior → saindo → exterior.
+ */
+type Estado = 'exterior' | 'entrando' | 'interior' | 'saindo'
+
+/**
+ * Gatilho de TESTE da saída. O controle definitivo do ambiente interno ainda não foi definido
+ * (decisão de produto pendente), então não há botão, menu nem atalho: a saída só é pedida
+ * pelo evento `valkyria:solicitar-saida` na janela, e apenas (a) em `npm run dev` ou (b) em um
+ * build LOCAL de teste (`VITE_TESTE_SAIDA=1`) com a página em `#teste-saida`. Um build normal
+ * (sem a variável) não contém o gatilho: a condição é resolvida em tempo de compilação.
+ * Veja src/travessia/LEIAME.md.
+ */
+export const EVENTO_SAIDA_TESTE = 'valkyria:solicitar-saida'
+const gatilhoDeTesteAtivo = () =>
+  import.meta.env.DEV || (import.meta.env.VITE_TESTE_SAIDA === '1' && location.hash === '#teste-saida')
 
 export function App() {
   const [estado, setEstado] = useState<Estado>('exterior')
 
-  // Deixa o interior pronto antes do clique, para a chegada não engasgar.
+  // Deixa as duas cenas prontas antes de usá-las, para as chegadas não engasgarem.
   useEffect(() => {
-    const imagem = new Image()
-    imagem.src = ambienteInterno
+    for (const src of [ambienteInterno, portalExterno]) new Image().src = src
   }, [])
 
-  // Só o estado "exterior" aceita o clique: repetições não reiniciam nem sobrepõem a animação.
+  // Cada transição só parte do estado esperado: repetições e eventos fora de hora não reiniciam
+  // nem sobrepõem animações.
   const entrar = () => setEstado((atual) => (atual === 'exterior' ? 'entrando' : atual))
-  const chegar = useCallback(() => setEstado('interior'), [])
+  const sair = useCallback(() => setEstado((atual) => (atual === 'interior' ? 'saindo' : atual)), [])
+  const chegarAoInterior = useCallback(() => setEstado('interior'), [])
+  const chegarAoExterior = useCallback(() => setEstado('exterior'), [])
+
+  useEffect(() => {
+    // A permissão é checada a cada evento: sem o modo de teste, o evento é ignorado.
+    const aoSolicitar = () => {
+      if (gatilhoDeTesteAtivo()) sair()
+    }
+    window.addEventListener(EVENTO_SAIDA_TESTE, aoSolicitar)
+    return () => window.removeEventListener(EVENTO_SAIDA_TESTE, aoSolicitar)
+  }, [sair])
 
   if (estado === 'interior') {
     return (
@@ -32,6 +58,7 @@ export function App() {
     )
   }
 
+  const emTravessia = estado === 'entrando' || estado === 'saindo'
   return (
     <main className="tela-externa">
       <img
@@ -40,10 +67,11 @@ export function App() {
         alt="Escadaria entre duas estátuas de guerreiras gregas, que conduz a um portal azul em um templo sob o céu estrelado"
         draggable={false}
       />
-      {estado === 'entrando' && <Travessia aoConcluir={chegar} />}
+      {estado === 'entrando' && <Travessia key="entrada" sentido="entrada" aoConcluir={chegarAoInterior} />}
+      {estado === 'saindo' && <Travessia key="saida" sentido="saida" aoConcluir={chegarAoExterior} />}
       <button
         type="button"
-        className={`tela-externa__entrada${estado === 'entrando' ? ' tela-externa__entrada--saindo' : ''}`}
+        className={`tela-externa__entrada${emTravessia ? ' tela-externa__entrada--saindo' : ''}`}
         disabled={estado !== 'exterior'}
         onClick={entrar}
       >

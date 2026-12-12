@@ -1,14 +1,50 @@
-# Travessia de entrada (Issue #16)
+# Travessia do portal: entrada (#16) e saída (#17)
 
-Entrada no Santuário: ao clicar em **Acessar o Santuário**, a câmera 3D avança pela escadaria,
-atravessa o portal e o ambiente interno (`ambiente-interno.png`) é revelado por fade. Só a entrada
-existe; a saída é a Issue #17. A técnica foi decidida na Issue #15 (3D real).
+**Entrada:** ao clicar em **Acessar o Santuário**, a câmera 3D avança pela escadaria, atravessa o
+portal e o ambiente interno (`ambiente-interno.png`) é revelado por fade.
+**Saída:** a mesma travessia percorrida ao contrário: o interior se dissolve no turbilhão de
+energia e a câmera recua pelo portal e pela escadaria até a cena externa. A técnica foi decidida
+na Issue #15 (3D real).
 
 ## Estados
 
-`exterior` → `entrando` → `interior` (em `src/App.tsx`). Só `exterior` aceita o clique; no estado
-`entrando` o botão fica desativado e some, e não há como disparar uma segunda animação.
-`interior` é a imagem estática, sem controles.
+`exterior` → `entrando` → `interior` → `saindo` → `exterior` (em `src/App.tsx`). Cada transição só
+parte do estado esperado (a entrada só do `exterior`, a saída só do `interior`), então cliques ou
+eventos repetidos ou fora de hora são ignorados e não há animações simultâneas. Durante `entrando`
+e `saindo` o botão fica desativado e invisível; ao voltar ao `exterior` ele reaparece e uma nova
+entrada funciona normalmente. `interior` é a imagem estática, sem controles.
+
+## Como a saída reaproveita a entrada
+
+`Travessia` recebe `sentido: 'entrada' | 'saida'`. Na saída, a linha do tempo é a mesma função
+`momento(p)` com `p = 1 − x` (câmera, energia, traços, turbilhão e fade do interior), e o tempo do
+shader corre ao contrário (o turbilhão gira e os traços fluem no sentido inverso). O interior
+começa totalmente visível, idêntico à tela interna estática, e o último quadro 3D equivale à tela
+externa estática. Os mesmos tratamentos valem nos dois sentidos: movimento reduzido, falha ou perda
+do WebGL (esmaecimento de 400 ms) e limpeza de RAF e contexto. `DURACAO_SAIDA_MS` (4500 ms) usa a
+da entrada como referência e é **provisória**, pendente de aprovação visual.
+
+## Como acionar a saída (somente teste)
+
+O controle de saída definitivo do ambiente interno ainda **não foi definido**; por isso não há
+botão, menu, ícone nem atalho. A saída só é pedida pelo evento `valkyria:solicitar-saida` na
+janela, e apenas quando o gatilho de teste está habilitado:
+
+* `npm run dev`: sempre habilitado.
+* Build local de teste: gere com `VITE_TESTE_SAIDA=1` (por exemplo, `VITE_TESTE_SAIDA=1 npm run build`
+  e depois `electron .`) e use `location.hash = '#teste-saida'`.
+* **Build normal (sem `VITE_TESTE_SAIDA`)**: o gatilho não existe no código gerado (a condição é
+  resolvida na compilação), então uma versão distribuída não pode acioná-lo; o evento é ignorado.
+
+Não expõe API privilegiada (nada em `preload`/IPC). Exemplo, no console do DevTools após chegar
+ao interior:
+
+```js
+window.dispatchEvent(new Event('valkyria:solicitar-saida'))
+```
+
+Quando o controle real for escolhido, basta chamar a mesma transição `sair` de `App.tsx`; remover
+o gatilho de teste então.
 
 ## Como funciona
 
@@ -23,7 +59,7 @@ existe; a saída é a Issue #17. A técnica foi decidida na Issue #15 (3D real).
   experimento **não** é usado: não representa o templo aprovado.
 * `Travessia.tsx`: orquestra a animação, o fade do interior e a limpeza (cancela e libera o
   contexto WebGL).
-* Duração: `DURACAO_ENTRADA_MS` (4500 ms) foi comparada com 3,5 s e 6 s e **aprovada pelo revisor**.
+* Duração da entrada: `DURACAO_ENTRADA_MS` (4500 ms) foi comparada com 3,5 s e 6 s e **aprovada pelo revisor**.
 
 ## Comportamentos de segurança e conforto
 

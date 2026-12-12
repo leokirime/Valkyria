@@ -1,6 +1,6 @@
 # Valkyria
 
-> Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. A saída (#17) e o ambiente interno funcional não foram implementados.
+> Status: em desenvolvimento. A aplicação exibe a tela externa e, ao clicar em **Acessar o Santuário**, executa a **travessia 3D de entrada** (#16) e chega ao ambiente interno como cena estática. O motor da **saída 3D** (#17) existe, mas ainda não há controle de saída na interface (decisão de produto pendente); ele só é acionável por um gatilho de teste. O ambiente interno funcional não foi implementado.
 
 Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tarefas e apoiar sessões de execução. A experiência foi imaginada como uma travessia por um portal: tela externa, efeito cinematográfico de entrada, ambiente interno e travessia de volta na saída.
 
@@ -24,7 +24,7 @@ Valkyria é um projeto **desktop local para Windows**, dedicado a organizar tare
 ### Entrada e saída
 
 - Entrada: movimento de aproximação/travessia do portal com efeito de profundidade 3D e fade, conforme o vídeo de referência.
-- Saída: efeito correspondente em sentido inverso, retornando ao exterior.
+- Saída: a mesma linha do tempo percorrida em sentido inverso, retornando ao exterior (motor implementado na #17; o controle de saída na interface ainda não existe).
 - A escolha entre 3D real e simulação 2.5D ainda não está fechada; não superdimensionar a solução sem validação.
 - Referência adicional: https://pin.it/6rEGvZPZq.
 

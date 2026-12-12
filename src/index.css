@@ -103,6 +103,11 @@ body {
   opacity: 0;
 }
 
+/* Na saída o interior começa totalmente visível (igual à tela interna estática). */
+.travessia__interior--visivel {
+  opacity: 1;
+}
+
 .tela-interna {
   position: fixed;
   inset: 0;
